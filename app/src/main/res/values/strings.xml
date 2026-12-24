@@ -511,6 +511,11 @@ This is an advanced version of the 'Queries Remover' module."</string>
     <string name="mRedir_from">From host</string>
     <string name="mRedir_to">To host</string>
     <!-- -->
+    <string name="mQr_name">QR code</string>
+    <string name="mQr_desc">Shows the current URL as a QR code, so you can open it on another device by scanning the screen. It is generated on your device, nothing is sent.</string>
+    <string name="mQr_image">QR code of the current URL</string>
+    <string name="mQr_tooLong">The URL is too long for a QR code</string>
+    <!-- -->
     <string name="mDrawer_name">Drawer</string>
     <string name="mDrawer_desc">All modules below this will be hidden in a drawer. The modules will still work, but will be hidden until you open the drawer. Here you can place modules you rarely use, to avoid clutter.</string>
     <string name="mDrawer_toggleDesc">Show/hide the drawer modules</string>
