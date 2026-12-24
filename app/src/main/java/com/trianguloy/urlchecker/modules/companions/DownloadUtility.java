@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLDecoder;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -19,9 +21,18 @@ public class DownloadUtility {
     private static final int MAX_NAME_BYTES = 200;
     /** Longer texts are not valid names, and can be slow to parse */
     private static final int MAX_TEXT = 2000;
+    private static final int MAX_HEADERS = 200;
 
-    /** The details of a file. Type and names are empty if unknown, size is -1 if unknown. */
-    public record Details(int code, String url, String type, long size, String headerName, String urlName) {
+    /** A header of the response, or a redirection (status and the url that returned it). */
+    public record Entry(String key, String value) {
+    }
+
+    /**
+     * The details of a file. Type and names are empty if unknown, size is -1 if unknown.
+     * [method] is the one used to retrieve them, [headers] are the original ones.
+     */
+    public record Details(String method, int code, String status, String url, String type, long size, String headerName, String urlName,
+                          List<Entry> redirects, List<Entry> headers) {
         public boolean isOk() {
             return code / 100 == 2;
         }
@@ -49,6 +60,7 @@ public class DownloadUtility {
     /** Retrieves the details using a specific method. Follows redirects (java doesn't follow those that change the protocol, like http to https) */
     private static Details getDetails(String url, String method) throws IOException {
         var current = new URL(url);
+        var redirects = new ArrayList<Entry>();
         for (var i = 0; i <= MAX_REDIRECTS; i++) {
             if (!(current.openConnection() instanceof HttpURLConnection conn)) {
                 throw new IOException("Not a web url: " + current);
@@ -65,20 +77,44 @@ public class DownloadUtility {
                 var location = conn.getHeaderField("Location");
                 if (code / 100 != 3 || location == null) {
                     return new Details(
+                            method,
                             code,
+                            getStatus(conn),
                             current.toExternalForm(),
                             getType(conn.getContentType()),
                             getSize(conn.getHeaderField("Content-Length")),
                             getHeaderName(conn.getHeaderField("Content-Disposition")),
-                            getUrlName(current)
+                            getUrlName(current),
+                            redirects,
+                            getHeaders(conn)
                     );
                 }
+                redirects.add(new Entry(getStatus(conn), current.toExternalForm()));
                 current = new URL(current, location);
             } finally {
                 conn.disconnect();
             }
         }
         throw new IOException("Too many redirects");
+    }
+
+    /** Returns the status code and its message (if any) */
+    private static String getStatus(HttpURLConnection conn) throws IOException {
+        var message = conn.getResponseMessage();
+        return conn.getResponseCode() + (message == null || message.isEmpty() ? "" : " " + message);
+    }
+
+    /** Returns all the headers of the response, as the server sent them */
+    private static List<Entry> getHeaders(HttpURLConnection conn) {
+        var headers = new ArrayList<Entry>();
+        // index 0 is the status line
+        for (var i = 1; headers.size() < MAX_HEADERS && conn.getHeaderField(i) != null; i++) {
+            var key = conn.getHeaderFieldKey(i);
+            // Android adds its own ones
+            if (key == null || key.toLowerCase(Locale.ROOT).startsWith("x-android-")) continue;
+            headers.add(new Entry(key, conn.getHeaderField(i)));
+        }
+        return headers;
     }
 
     // ------------------- parse -------------------
