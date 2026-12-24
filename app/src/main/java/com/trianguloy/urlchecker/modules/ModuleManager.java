@@ -12,6 +12,7 @@ import com.trianguloy.urlchecker.modules.list.HostsModule;
 import com.trianguloy.urlchecker.modules.list.LogModule;
 import com.trianguloy.urlchecker.modules.list.OpenModule;
 import com.trianguloy.urlchecker.modules.list.PatternModule;
+import com.trianguloy.urlchecker.modules.list.QrModule;
 import com.trianguloy.urlchecker.modules.list.RemoveQueriesModule;
 import com.trianguloy.urlchecker.modules.list.StatusModule;
 import com.trianguloy.urlchecker.modules.list.TextInputModule;
@@ -49,6 +50,7 @@ public class ModuleManager {
         modules.add(new PatternModule());
         modules.add(new HostsModule());
         modules.add(new WebhookModule());
+        modules.add(new QrModule());
         // new modules enabled by default should preferably be added directly above this line
         modules.add(new RedirectModule());
         modules.add(new FlagsModule());
