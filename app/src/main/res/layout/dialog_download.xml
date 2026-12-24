@@ -6,11 +6,11 @@
 
     <include layout="@layout/button_text" />
 
-    <TextView
-        android:id="@+id/redirect"
+    <LinearLayout
+        android:id="@+id/details"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone" />
+        android:orientation="vertical" />
 
     <LinearLayout
         android:id="@+id/save"

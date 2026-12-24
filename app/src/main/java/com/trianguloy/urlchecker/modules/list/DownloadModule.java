@@ -1,18 +1,17 @@
 package com.trianguloy.urlchecker.modules.list;
 
-import static com.trianguloy.urlchecker.utilities.methods.AndroidUtils.MARKER;
-
 import android.app.DownloadManager;
 import android.content.Context;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.text.TextUtils;
 import android.text.format.Formatter;
-import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.webkit.MimeTypeMap;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,7 +26,10 @@ import com.trianguloy.urlchecker.modules.DescriptionConfig;
 import com.trianguloy.urlchecker.modules.companions.DownloadUtility;
 import com.trianguloy.urlchecker.url.UrlData;
 import com.trianguloy.urlchecker.utilities.methods.AndroidUtils;
+import com.trianguloy.urlchecker.utilities.methods.Inflater;
+import com.trianguloy.urlchecker.utilities.methods.JavaUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -78,7 +80,7 @@ public class DownloadModule extends AModuleData {
 class DownloadDialog extends AModuleDialog {
 
     static final List<AutomationRules.Automation<DownloadDialog>> AUTOMATIONS = List.of(
-            new AutomationRules.Automation<>("checkFile", R.string.auto_checkFile, dialog ->
+            new AutomationRules.Automation<>("checkTarget", R.string.auto_checkTarget, dialog ->
                     dialog.check(false)),
             new AutomationRules.Automation<>("download", R.string.auto_download, dialog ->
                     dialog.check(true))
@@ -86,9 +88,11 @@ class DownloadDialog extends AModuleDialog {
 
     private Button check;
     private TextView info;
-    private TextView redirect;
+    private LinearLayout details;
     private View save;
     private EditText name;
+
+    private final List<Integer> expandedGroups = new ArrayList<>();
 
     private Thread thread = null;
 
@@ -108,8 +112,7 @@ class DownloadDialog extends AModuleDialog {
         check.setOnClickListener(v -> check(false));
         info = views.findViewById(R.id.text);
 
-        redirect = views.findViewById(R.id.redirect);
-        redirect.setMovementMethod(LinkMovementMethod.getInstance());
+        details = views.findViewById(R.id.details);
 
         save = views.findViewById(R.id.save);
         name = views.findViewById(R.id.name);
@@ -156,10 +159,10 @@ class DownloadDialog extends AModuleDialog {
     /** Checks the file, in background */
     private void _check(String url, boolean download) {
         try {
-            var details = DownloadUtility.getDetails(url);
+            var target = DownloadUtility.getDetails(url);
             runIfNotCancelled(() -> {
-                showDetails(url, details);
-                if (download && details.isOk()) download();
+                showTarget(target);
+                if (download && target.isOk()) download();
             });
         } catch (Exception e) {
             // the exception depends on the url and the server, don't consider it an app error
@@ -182,7 +185,7 @@ class DownloadDialog extends AModuleDialog {
     /** Hides everything from the previous check */
     private void clear() {
         setInfo(null, null);
-        AndroidUtils.setHideableText(redirect, null);
+        details.removeAllViews();
         save.setVisibility(View.GONE);
     }
 
@@ -193,30 +196,83 @@ class DownloadDialog extends AModuleDialog {
         else AndroidUtils.setRoundedColor(color, info);
     }
 
-    /** Shows the details of the file, and allows to download it */
-    private void showDetails(String url, DownloadUtility.Details details) {
-        // redirection
-        if (!details.url().equals(url)) {
-            AndroidUtils.setHideableText(redirect, AndroidUtils.underlineUrl(
-                    getActivity().getString(R.string.mDownload_redirected, MARKER), details.url(), this::setUrl
-            ));
-        }
+    /** Shows the details of the target, and allows to download it */
+    private void showTarget(DownloadUtility.Details target) {
+        var type = target.type().isEmpty() ? getActivity().getString(R.string.mDownload_unknownType) : target.type();
+        var size = target.size() < 0 ? getActivity().getString(R.string.mDownload_unknownSize) : Formatter.formatFileSize(getActivity(), target.size());
 
-        // error page, there is no file
-        if (!details.isOk()) {
-            setInfo(getActivity().getString(R.string.mDownload_code, details.code()), R.color.bad);
-            return;
-        }
-
-        // details
-        var type = details.type().isEmpty() ? getActivity().getString(R.string.mDownload_unknownType) : details.type();
-        var size = details.size() < 0 ? getActivity().getString(R.string.mDownload_unknownSize) : Formatter.formatFileSize(getActivity(), details.size());
-        if (details.isWebPage()) setInfo(getActivity().getString(R.string.mDownload_webPage, type, size), R.color.warning);
+        // summary
+        if (!target.isOk()) setInfo(getActivity().getString(R.string.mDownload_code, target.code()), R.color.bad);
+        else if (target.isWebPage()) setInfo(getActivity().getString(R.string.mDownload_webPage, type, size), R.color.warning);
         else setInfo(getActivity().getString(R.string.mDownload_details, type, size), null);
 
-        // name
-        name.setText(getDefaultName(details));
+        // main details
+        var main = addGroup(R.string.mDownload_target, -1);
+        addRow(getActivity().getString(R.string.mDownload_url), target.url(), main);
+        addRow(getActivity().getString(R.string.mDownload_status), target.status(), main);
+        addRow(getActivity().getString(R.string.mDownload_type), type, main);
+        addRow(getActivity().getString(R.string.mDownload_size), target.size() < 0 ? size : getActivity().getString(R.string.mDownload_bytes, size, target.size()), main);
+        addRow(getActivity().getString(R.string.mDownload_method), target.method(), main);
+
+        // everything else
+        addEntries(R.string.mDownload_redirects, target.redirects());
+        addEntries(R.string.mDownload_headers, target.headers());
+
+        // if it is an error page there is no file
+        if (!target.isOk()) return;
+        name.setText(getDefaultName(target));
         save.setVisibility(View.VISIBLE);
+    }
+
+    /** Adds a group with some entries, unless empty */
+    private void addEntries(int name, List<DownloadUtility.Entry> entries) {
+        if (entries.isEmpty()) return;
+        var group = addGroup(name, entries.size());
+        for (var entry : entries) addRow(entry.key(), entry.value(), group);
+    }
+
+    /** Adds a collapsible group, like the uri parts ones */
+    private LinearLayout addGroup(int name, int size) {
+        var title = Inflater.inflate(R.layout.uri_part, details);
+        title.findViewById(R.id.key).setVisibility(View.GONE);
+        title.findViewById(R.id.delete).setVisibility(View.GONE);
+
+        var nameView = title.<TextView>findViewById(R.id.value);
+        nameView.setText(getActivity().getString(name) + (size <= -1 ? "" : " (" + size + ")"));
+        AndroidUtils.setAsClickable(nameView);
+
+        var group = Inflater.<LinearLayout>inflate(R.layout.dialog_parts, details);
+        AndroidUtils.toggleableListener(
+                title,
+                v -> JavaUtils.toggleContains(expandedGroups, name),
+                v -> {
+                    var expanded = expandedGroups.contains(name);
+                    group.setVisibility(expanded ? View.VISIBLE : View.GONE);
+                    nameView.setCompoundDrawablesRelativeWithIntrinsicBounds(expanded ? R.drawable.arrow_down : R.drawable.arrow_right, 0, 0, 0);
+                }
+        );
+        return group;
+    }
+
+    /** Adds a row to a group. Long tap to copy. If it is a different url, tap to replace the current one. */
+    private void addRow(String key, String value, LinearLayout group) {
+        var row = Inflater.inflate(R.layout.uri_part, group);
+        row.findViewById(R.id.delete).setVisibility(View.GONE);
+        row.<TextView>findViewById(R.id.key).setText(key);
+
+        var valueView = row.<TextView>findViewById(R.id.value);
+        valueView.setText(value);
+        // some headers are huge, but the full value can still be copied
+        valueView.setMaxLines(5);
+        valueView.setEllipsize(TextUtils.TruncateAt.END);
+        valueView.setOnLongClickListener(v -> {
+            AndroidUtils.copyToClipboard(getActivity(), R.string.mDownload_copy, value);
+            return true;
+        });
+        if (value.matches("(?i)https?://\\S+") && !value.equals(getUrl())) {
+            AndroidUtils.setAsClickable(valueView);
+            valueView.setOnClickListener(v -> setUrl(value));
+        }
     }
 
     /** Returns the initial name of the file: the one from the server as is, or from the url (adding the extension if missing) */
