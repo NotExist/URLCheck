@@ -8,6 +8,7 @@ import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.trianguloy.urlchecker.R;
 import com.trianguloy.urlchecker.activities.ModulesActivity;
@@ -15,7 +16,9 @@ import com.trianguloy.urlchecker.dialogs.MainDialog;
 import com.trianguloy.urlchecker.modules.AModuleConfig;
 import com.trianguloy.urlchecker.modules.AModuleData;
 import com.trianguloy.urlchecker.modules.AModuleDialog;
+import com.trianguloy.urlchecker.services.LogProvider;
 import com.trianguloy.urlchecker.url.UrlData;
+import com.trianguloy.urlchecker.utilities.generics.GenericPref.BoolPref;
 import com.trianguloy.urlchecker.utilities.generics.GenericPref.IntPref;
 import com.trianguloy.urlchecker.utilities.generics.GenericPref.StringPref;
 import com.trianguloy.urlchecker.utilities.methods.JavaUtils;
@@ -34,6 +37,10 @@ public class LogModule extends AModuleData {
 
     public static IntPref LOG_LIMIT(Context cntx) {
         return new IntPref("log_limit", 0, cntx); // 0 means unlimited
+    }
+
+    public static BoolPref EXTERNAL_PREF(Context cntx) {
+        return new BoolPref("log_externalEditor", false, cntx);
     }
 
     @Override
@@ -111,13 +118,28 @@ class LogConfig extends AModuleConfig {
     @Override
     public void onInitialize(View views) {
         views.findViewById(R.id.view).setOnClickListener(v -> showLog(false));
-        views.findViewById(R.id.edit).setOnClickListener(v -> showLog(true));
+        views.findViewById(R.id.edit).setOnClickListener(v -> editLog());
 
+        LogModule.EXTERNAL_PREF(getActivity()).attachToSwitch(views.findViewById(R.id.external));
         LogModule.LOG_LIMIT(getActivity()).attachToEditText(views.findViewById(R.id.limit), 0);
+    }
+
+    /** Edits the log, with an external app if configured (and available) */
+    private void editLog() {
+        if (LogModule.EXTERNAL_PREF(getActivity()).get()) {
+            // don't lose changes that couldn't be detected
+            LogProvider.sync(getActivity());
+            if (LogProvider.edit(getActivity())) return;
+            Toast.makeText(getActivity(), R.string.mLog_noEditor, Toast.LENGTH_LONG).show();
+        }
+        showLog(true);
     }
 
     /** Display the log, editable or clickable */
     public void showLog(boolean editable) {
+        // get the last changes from the external editor, if any
+        LogProvider.sync(getActivity());
+
         // init textview with content
         // on editable: an editText
         // on non-editable: a textview with links
@@ -145,9 +167,11 @@ class LogConfig extends AModuleConfig {
         if (editable) {
             // editable: add save and clear buttons
             builder = builder
-                    .setPositiveButton(R.string.save, (dialog, which) ->
-                            log.set(textView.getText().toString())
-                    )
+                    .setPositiveButton(R.string.save, (dialog, which) -> {
+                        log.set(textView.getText().toString());
+                        // don't keep a copy of what may have been deleted
+                        LogProvider.discard(getActivity());
+                    })
                     .setNeutralButton(R.string.clear, null); // set below
         }
 

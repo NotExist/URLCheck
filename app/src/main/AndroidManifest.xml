@@ -245,6 +245,12 @@
             </intent-filter>
         </service>
 
+        <provider
+            android:name=".services.LogProvider"
+            android:authorities="${applicationId}.log"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
     </application>
 
 </manifest>
