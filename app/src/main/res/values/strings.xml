@@ -206,8 +206,8 @@ Hope you find the app useful! And don't hesitate to suggest features, report bug
     <string name="auto_close">"Will close the application, doing nothing else."</string>
     <string name="auto_checkStatus">"Will run the status check. Equivalent of pressing the 'Check' button."</string>
     <string name="auto_unshort">"Will run the unshort process. Equivalent of pressing the 'Unshort' button."</string>
-    <string name="auto_checkTarget">"Will check the details of the file. Equivalent of pressing the 'Check target' button."</string>
-    <string name="auto_download">"Will check the details of the file and, if the server doesn't return an error, download it with the suggested name. Equivalent of pressing the 'Check target' and 'Download' buttons."</string>
+    <string name="auto_checkTarget">"Will check the details of the file. Equivalent of pressing the 'Save target as…' button."</string>
+    <string name="auto_download">"Will check the details of the file and, if the server doesn't return an error, download it with the suggested name. Equivalent of pressing the 'Save target as…' and 'Download' buttons."</string>
     <string name="auto_scan">"Will scan the url. Equivalent of pressing the 'Scan' button."</string>
     <string name="auto_clear">"Will clear the url. Equivalent of pressing the 'Clear' button. Note that the module itself contains an auto setting that will also clear all urls more efficiently, and should be preferred."</string>
     <string name="auto_drawer">"Will open the drawer. Equivalent of pressing the drawer button if collapsed."</string>
@@ -495,11 +495,11 @@ This is an advanced version of the 'Queries Remover' module."</string>
     <!-- -->
     <string name="mDownload_name">Download</string>
     <string name="mDownload_desc">"Downloads the file the current URL points to, into the downloads folder of the device. Requires Android 10 or newer.
-Pressing 'Check target' asks the site for the type, size, name and other details of the file, without downloading it. Tap a link to replace the current URL with it, long-press any value to copy it. You can then change the name before pressing 'Download'. The download is performed by the system, you can close the app.
+Pressing 'Save target as…' asks the site for the type, size, name and other details of the file, without downloading it. Tap a link to replace the current URL with it, long-press any value to copy it. You can then change the name before pressing 'Download'. The download is performed by the system, you can close the app.
 
 Only the exact content of the URL is saved: for a web page that is its code, not the videos or images it displays. Files that require you to be logged in can't be downloaded."</string>
     <string name="mDownload_unsupported">Downloading files requires Android 10 or newer (older versions need an additional storage permission)</string>
-    <string name="mDownload_check">Check target</string>
+    <string name="mDownload_check">Save target as…</string>
     <string name="mDownload_checking">Checking…</string>
     <string name="mDownload_error">Unable to check the target: %s</string>
     <string name="mDownload_code">The server returned the code %d</string>
