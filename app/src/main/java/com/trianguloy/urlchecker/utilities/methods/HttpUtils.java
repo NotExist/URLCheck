@@ -15,6 +15,7 @@ import java.util.Map;
 /** HttpUtils class contains the method related to url. */
 public class HttpUtils {
     public static final int CONNECT_TIMEOUT = 5000;
+    public static final int READ_TIMEOUT = 10000;
 
     /** GETs an URL and returns the content as a string. */
     public static String readFromUrl(String url) throws IOException {

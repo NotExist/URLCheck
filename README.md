@@ -91,6 +91,7 @@ Uses:
 - Built-in catalog copied from [ClearURLs](https://docs.clearurls.xyz/latest/specs/rules)
 - [unshorten.me](https://unshorten.me/) free API by Unshorten.me
 - [StevenBlack's Hosts](https://github.com/StevenBlack/hosts)
+- [QR Code generator](https://www.nayuki.io/page/qr-code-generator-library) by Project Nayuki (MIT License)
 
 <!-- ---------- Contribution & contributors ---------- -->
 

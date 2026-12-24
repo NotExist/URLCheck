@@ -206,6 +206,10 @@ Hope you find the app useful! And don't hesitate to suggest features, report bug
     <string name="auto_close">"Will close the application, doing nothing else."</string>
     <string name="auto_checkStatus">"Will run the status check. Equivalent of pressing the 'Check' button."</string>
     <string name="auto_unshort">"Will run the unshort process. Equivalent of pressing the 'Unshort' button."</string>
+    <string name="auto_preview">"Will load the share preview. Equivalent of pressing the 'Preview' button."</string>
+    <string name="auto_previewReplace">"Will load the share preview, and replace the url with the one the page provides. Only if the page wasn't redirected and the domain is the same."</string>
+    <string name="auto_checkTarget">"Will check the details of the file. Equivalent of pressing the 'Save target as…' button."</string>
+    <string name="auto_download">"Will check the details of the file and, if the server doesn't return an error, download it with the suggested name. Equivalent of pressing the 'Save target as…' and 'Download' buttons."</string>
     <string name="auto_scan">"Will scan the url. Equivalent of pressing the 'Scan' button."</string>
     <string name="auto_clear">"Will clear the url. Equivalent of pressing the 'Clear' button. Note that the module itself contains an auto setting that will also clear all urls more efficiently, and should be preferred."</string>
     <string name="auto_drawer">"Will open the drawer. Equivalent of pressing the drawer button if collapsed."</string>
@@ -396,6 +400,8 @@ This module has been deprecated in favor of the 'Uri parts' module"</string>
     <string name="mLog_empty">No data</string>
     <string name="mLog_limit">Maximum number of entries to keep. Recommended value: 100. Set empty for unlimited</string>
     <string name="mLog_unlimited">Unlimited</string>
+    <string name="mLog_external">Edit the log with an external text editor. The app you choose will have access to the full log, and must save the changes in the same file.</string>
+    <string name="mLog_noEditor">No text editor available, using the internal one</string>
     <!-- -->
     <string name="mHosts_name">Hosts labeler</string>
     <string name="mHosts_desc">"This module labels hosts, configured either by specifying them manually or by using a remote hosts-like file. You can use it to warn about dangerous or special sites. The builtin configuration specifies StevenBlack's hosts (adware/malware, fakenews, gambling and adult content) from %s. Note: subdomains will also be checked, so 'x.y.z' and 'y.z' will be detected for the entry 'y.z'"</string>
@@ -438,6 +444,24 @@ If you provide a valid token the module will use the authenticated endpoint inst
     <string name="mUnshort_notFound">No unshorted url found</string>
     <string name="mUnshort_pending">pending: %1$d/%2$d</string>
     <string name="mUnshort_ok">Unshortened</string>
+    <!-- -->
+    <string name="mOg_name">Share preview</string>
+    <string name="mOg_desc">"Shows the information that other apps can display when you share the link: title, description, image and other tags (OpenGraph and similar).
+Pressing the button makes a network request to the site from your device. The result may be different from the one other apps receive.
+
+Tap a link to replace the current URL with it, long-press any value to copy it. Some sites provide there a cleaner version of the URL. Links to a different domain are highlighted."</string>
+    <string name="mOg_loadImage">Load the image too (it may be on a different site)</string>
+    <string name="mOg_preview">Preview</string>
+    <string name="mOg_loading">Loading…</string>
+    <string name="mOg_error">Unable to load the page: %s</string>
+    <string name="mOg_code">The server returned the code %d</string>
+    <string name="mOg_empty">Nothing to preview (%s)</string>
+    <string name="mOg_image">Preview image</string>
+    <string name="mOg_redirected">redirected to</string>
+    <string name="mOg_url">page url</string>
+    <string name="mOg_canonical">canonical url</string>
+    <string name="mOg_tags">All tags (%d)</string>
+    <string name="mOg_copy">Copied to clipboard</string>
     <!-- -->
     <string name="mFlags_name">Flags editor</string>
     <string name="mFlag_desc">"[Beta feature] This is an advanced module, it allows you to edit the intent flags when opening another app.
@@ -490,6 +514,41 @@ This is an advanced version of the 'Queries Remover' module."</string>
     <string name="mRedir_add">Add rule</string>
     <string name="mRedir_from">From host</string>
     <string name="mRedir_to">To host</string>
+    <!-- -->
+    <string name="mQr_name">QR code</string>
+    <string name="mQr_desc">Shows the current URL as a QR code, so you can open it on another device by scanning the screen. It is generated on your device, nothing is sent.</string>
+    <string name="mQr_image">QR code of the current URL</string>
+    <string name="mQr_tooLong">The URL is too long for a QR code</string>
+    <!-- -->
+    <string name="mDownload_name">Download</string>
+    <string name="mDownload_desc">"Downloads the file the current URL points to, into the downloads folder of the device. Requires Android 10 or newer.
+Pressing 'Save target as…' asks the site for the type, size, name and other details of the file, without downloading it. Tap a link to replace the current URL with it, long-press any value to copy it. You can then change the name before pressing 'Download'. The download is performed by the system, you can close the app.
+
+Only the exact content of the URL is saved: for a web page that is its code, not the videos or images it displays. Files that require you to be logged in can't be downloaded."</string>
+    <string name="mDownload_unsupported">Downloading files requires Android 10 or newer (older versions need an additional storage permission)</string>
+    <string name="mDownload_check">Save target as…</string>
+    <string name="mDownload_checking">Checking…</string>
+    <string name="mDownload_error">Unable to check the target: %s</string>
+    <string name="mDownload_code">The server returned the code %d</string>
+    <string name="mDownload_details">%1$s, %2$s</string>
+    <string name="mDownload_webPage">This is a web page, not a file (%1$s, %2$s)</string>
+    <string name="mDownload_target">Target</string>
+    <string name="mDownload_url">url</string>
+    <string name="mDownload_status">status</string>
+    <string name="mDownload_type">type</string>
+    <string name="mDownload_size">size</string>
+    <string name="mDownload_bytes">%1$s (%2$d bytes)</string>
+    <string name="mDownload_method">checked with</string>
+    <string name="mDownload_redirects">Redirects</string>
+    <string name="mDownload_headers">Headers</string>
+    <string name="mDownload_copy">Copied to clipboard</string>
+    <string name="mDownload_unknownType">unknown type</string>
+    <string name="mDownload_unknownSize">unknown size</string>
+    <string name="mDownload_fileName">File name</string>
+    <string name="mDownload_noName">The file needs a name</string>
+    <string name="mDownload_download">Download</string>
+    <string name="mDownload_started">Downloading: %s</string>
+    <string name="mDownload_cantStart">Unable to start the download</string>
     <!-- -->
     <string name="mDrawer_name">Drawer</string>
     <string name="mDrawer_desc">All modules below this will be hidden in a drawer. The modules will still work, but will be hidden until you open the drawer. Here you can place modules you rarely use, to avoid clutter.</string>
