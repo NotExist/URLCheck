@@ -5,6 +5,7 @@ import android.content.Context;
 import com.trianguloy.urlchecker.modules.list.ChangeLogModule;
 import com.trianguloy.urlchecker.modules.list.ClearUrlModule;
 import com.trianguloy.urlchecker.modules.list.DebugModule;
+import com.trianguloy.urlchecker.modules.list.DownloadModule;
 import com.trianguloy.urlchecker.modules.list.DrawerModule;
 import com.trianguloy.urlchecker.modules.list.FlagsModule;
 import com.trianguloy.urlchecker.modules.list.HistoryModule;
@@ -49,6 +50,7 @@ public class ModuleManager {
         modules.add(new PatternModule());
         modules.add(new HostsModule());
         modules.add(new WebhookModule());
+        modules.add(new DownloadModule());
         // new modules enabled by default should preferably be added directly above this line
         modules.add(new RedirectModule());
         modules.add(new FlagsModule());
