@@ -10,6 +10,7 @@ import com.trianguloy.urlchecker.modules.list.FlagsModule;
 import com.trianguloy.urlchecker.modules.list.HistoryModule;
 import com.trianguloy.urlchecker.modules.list.HostsModule;
 import com.trianguloy.urlchecker.modules.list.LogModule;
+import com.trianguloy.urlchecker.modules.list.OpenGraphModule;
 import com.trianguloy.urlchecker.modules.list.OpenModule;
 import com.trianguloy.urlchecker.modules.list.PatternModule;
 import com.trianguloy.urlchecker.modules.list.RemoveQueriesModule;
@@ -42,6 +43,7 @@ public class ModuleManager {
         modules.add(new HistoryModule());
         modules.add(new StatusModule());
         modules.add(new UnshortenModule());
+        modules.add(new OpenGraphModule());
         modules.add(new VirusTotalModule());
         modules.add(new ClearUrlModule());
         modules.add(new RemoveQueriesModule());

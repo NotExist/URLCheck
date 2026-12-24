@@ -206,6 +206,8 @@ Hope you find the app useful! And don't hesitate to suggest features, report bug
     <string name="auto_close">"Will close the application, doing nothing else."</string>
     <string name="auto_checkStatus">"Will run the status check. Equivalent of pressing the 'Check' button."</string>
     <string name="auto_unshort">"Will run the unshort process. Equivalent of pressing the 'Unshort' button."</string>
+    <string name="auto_preview">"Will load the share preview. Equivalent of pressing the 'Preview' button."</string>
+    <string name="auto_previewReplace">"Will load the share preview, and replace the url with the one the page provides. Only if the page wasn't redirected and the domain is the same."</string>
     <string name="auto_scan">"Will scan the url. Equivalent of pressing the 'Scan' button."</string>
     <string name="auto_clear">"Will clear the url. Equivalent of pressing the 'Clear' button. Note that the module itself contains an auto setting that will also clear all urls more efficiently, and should be preferred."</string>
     <string name="auto_drawer">"Will open the drawer. Equivalent of pressing the drawer button if collapsed."</string>
@@ -438,6 +440,24 @@ If you provide a valid token the module will use the authenticated endpoint inst
     <string name="mUnshort_notFound">No unshorted url found</string>
     <string name="mUnshort_pending">pending: %1$d/%2$d</string>
     <string name="mUnshort_ok">Unshortened</string>
+    <!-- -->
+    <string name="mOg_name">Share preview</string>
+    <string name="mOg_desc">"Shows the information that other apps can display when you share the link: title, description, image and other tags (OpenGraph and similar).
+Pressing the button makes a network request to the site from your device. The result may be different from the one other apps receive.
+
+Tap a link to replace the current URL with it, long-press any value to copy it. Some sites provide there a cleaner version of the URL. Links to a different domain are highlighted."</string>
+    <string name="mOg_loadImage">Load the image too (it may be on a different site)</string>
+    <string name="mOg_preview">Preview</string>
+    <string name="mOg_loading">Loading…</string>
+    <string name="mOg_error">Unable to load the page: %s</string>
+    <string name="mOg_code">The server returned the code %d</string>
+    <string name="mOg_empty">Nothing to preview (%s)</string>
+    <string name="mOg_image">Preview image</string>
+    <string name="mOg_redirected">redirected to</string>
+    <string name="mOg_url">page url</string>
+    <string name="mOg_canonical">canonical url</string>
+    <string name="mOg_tags">All tags (%d)</string>
+    <string name="mOg_copy">Copied to clipboard</string>
     <!-- -->
     <string name="mFlags_name">Flags editor</string>
     <string name="mFlag_desc">"[Beta feature] This is an advanced module, it allows you to edit the intent flags when opening another app.
